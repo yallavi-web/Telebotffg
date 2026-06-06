@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nebula — Sign In</title>
+<style>
+:root{
+  --bg:#0b0f1a; --panel:#11162a; --card:rgba(255,255,255,.06);
+  --line:rgba(255,255,255,.12); --txt:#eef1f8; --muted:#9aa3bd;
+  --accent:#6d5dfc; --accent2:#23d5ab; --danger:#ff5d73; --ok:#23d5ab;
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,Arial,sans-serif}
+body{min-height:100vh;background:var(--bg);color:var(--txt);display:grid;place-items:center;overflow:hidden}
+
+/* animated background blobs */
+.bgfx{position:fixed;inset:0;z-index:0;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:.5;animation:float 18s infinite ease-in-out}
+.blob.a{width:420px;height:420px;background:#6d5dfc;top:-120px;left:-100px}
+.blob.b{width:380px;height:380px;background:#23d5ab;bottom:-120px;right:-80px;animation-delay:-6s}
+.blob.c{width:300px;height:300px;background:#ff5d73;top:40%;left:55%;animation-delay:-11s}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(40px,-30px) scale(1.1)}66%{transform:translate(-30px,40px) scale(.95)}}
+
+/* shell */
+.shell{position:relative;z-index:1;width:920px;max-width:94vw;min-height:560px;
+  display:grid;grid-template-columns:1fr 1fr;border-radius:24px;overflow:hidden;
+  background:var(--card);backdrop-filter:blur(18px);
+  border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.55)}
+
+/* brand side */
+.brand{position:relative;padding:48px 44px;color:#fff;
+  background:linear-gradient(135deg,#6d5dfc 0%,#23d5ab 100%);
+  background-size:200% 200%;animation:grad 9s ease infinite;
+  display:flex;flex-direction:column;justify-content:space-between}
+@keyframes grad{0%{background-position:0 50%}50%{background-position:100% 50%}100%{background-position:0 50%}}
+.brand::after{content:"";position:absolute;inset:0;
+  background:radial-gradient(circle at 80% 10%,rgba(255,255,255,.25),transparent 40%)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:.5px;z-index:1}
+.logo .mark{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.25);
+  display:grid;place-items:center;font-size:18px;backdrop-filter:blur(4px)}
+.brand h1{font-size:34px;line-height:1.2;margin-bottom:14px;z-index:1}
+.brand p{color:rgba(255,255,255,.85);line-height:1.6;z-index:1;max-width:320px}
+.dots{display:flex;gap:8px;z-index:1}
+.dots span{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.45)}
+.dots span:first-child{background:#fff;width:22px;border-radius:6px}
+
+/* form side */
+.form{padding:46px 44px;display:flex;flex-direction:column;justify-content:center}
+.tabs{display:flex;gap:6px;background:rgba(255,255,255,.05);padding:6px;border-radius:14px;margin-bottom:28px}
+.tab{flex:1;text-align:center;padding:11px;border-radius:10px;cursor:pointer;color:var(--muted);
+  font-weight:600;font-size:14px;transition:.25s}
+.tab.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
+  box-shadow:0 6px 18px rgba(109,93,252,.4)}
+
+.field{position:relative;margin-bottom:20px}
+.field input{width:100%;padding:18px 14px 8px;background:rgba(255,255,255,.04);
+  border:1px solid var(--line);border-radius:12px;color:var(--txt);font-size:15px;outline:none;transition:.25s}
+.field input:focus{border-color:var(--accent);background:rgba(109,93,252,.08)}
+.field label{position:absolute;left:14px;top:14px;color:var(--muted);font-size:15px;
+  pointer-events:none;transition:.2s}
+.field input:focus + label,
+.field input:not(:placeholder-shown) + label{top:6px;font-size:11px;color:var(--accent)}
+.toggle{position:absolute;right:12px;top:13px;cursor:pointer;color:var(--muted);font-size:13px;user-select:none}
+
+.meter{height:5px;border-radius:4px;background:rgba(255,255,255,.1);margin:-12px 0 18px;overflow:hidden;display:none}
+.meter i{display:block;height:100%;width:0;transition:.3s}
+
+.row{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;font-size:13px}
+.row a{color:var(--accent2);text-decoration:none}
+.row label{color:var(--muted);display:flex;align-items:center;gap:7px;cursor:pointer}
+
+.btn{width:100%;padding:15px;border:none;border-radius:12px;cursor:pointer;font-size:15px;font-weight:700;
+  color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));background-size:160% 160%;
+  transition:.3s;box-shadow:0 10px 26px rgba(109,93,252,.4)}
+.btn:hover{background-position:100% 0;transform:translateY(-2px)}
+.btn:active{transform:translateY(0)}
+
+.divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;margin:24px 0}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+
+.social{display:flex;gap:12px}
+.social button{flex:1;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04);
+  color:var(--txt);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px;transition:.25s}
+.social button:hover{background:rgba(255,255,255,.1);border-color:var(--accent)}
+
+.hidden{display:none}
+.err{color:var(--danger);font-size:12px;margin:-12px 0 14px;display:none}
+
+@media(max-width:760px){
+  .shell{grid-template-columns:1fr}
+  .brand{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="bgfx"><span class="blob a"></span><span class="blob b"></span><span class="blob c"></span></div>
+
+<div class="shell">
+  <!-- Brand panel -->
+  <aside class="brand">
+    <div class="logo"><span class="mark">✦</span> NEBULA</div>
+    <div>
+      <h1 id="brandTitle">Welcome back to<br>the future.</h1>
+      <p id="brandText">Sign in to continue building, shipping, and exploring. Your workspace is one click away.</p>
+    </div>
+    <div class="dots"><span></span><span></span><span></span></div>
+  </aside>
+
+  <!-- Form panel -->
+  <section class="form">
+    <div class="tabs">
+      <div class="tab active" data-tab="login">Login</div>
+      <div class="tab" data-tab="signup">Sign Up</div>
+    </div>
+
+    <!-- LOGIN -->
+    <form id="loginForm">
+      <div class="field">
+        <input type="email" id="lEmail" placeholder=" " required>
+        <label for="lEmail">Email address</label>
+      </div>
+      <div class="field">
+        <input type="password" id="lPass" placeholder=" " required>
+        <label for="lPass">Password</label>
+        <span class="toggle" data-for="lPass">Show</span>
+      </div>
+      <div class="err" id="lErr">Please fill in all fields correctly.</div>
+      <div class="row">
+        <label><input type="checkbox"> Remember me</label>
+        <a href="#">Forgot password?</a>
+      </div>
+      <button class="btn" type="submit">Sign In →</button>
+      <div class="divider">or continue with</div>
+      <div class="social">
+        <button type="button">🇬 Google</button>
+        <button type="button">🐙 GitHub</button>
+      </div>
+    </form>
+
+    <!-- SIGNUP -->
+    <form id="signupForm" class="hidden">
+      <div class="field">
+        <input type="text" id="sName" placeholder=" " required>
+        <label for="sName">Full name</label>
+      </div>
+      <div class="field">
+        <input type="email" id="sEmail" placeholder=" " required>
+        <label for="sEmail">Email address</label>
+      </div>
+      <div class="field">
+        <input type="password" id="sPass" placeholder=" " required>
+        <label for="sPass">Password</label>
+        <span class="toggle" data-for="sPass">Show</span>
+      </div>
+      <div class="meter" id="meter"><i id="meterBar"></i></div>
+      <div class="err" id="sErr">Please complete every field with a strong password.</div>
+      <div class="row">
+        <label><input type="checkbox" id="agree"> I agree to the Terms & Privacy</label>
+      </div>
+      <button class="btn" type="submit">Create Account →</button>
+      <div class="divider">or sign up with</div>
+      <div class="social">
+        <button type="button">🇬 Google</button>
+        <button type="button">🐙 GitHub</button>
+      </div>
+    </form>
+  </section>
+</div>
+
+<script>
+// ---- Tab switching ----
+const tabs=document.querySelectorAll('.tab');
+const loginForm=document.getElementById('loginForm');
+const signupForm=document.getElementById('signupForm');
+const brandTitle=document.getElementById('brandTitle');
+const brandText=document.getElementById('brandText');
+
+tabs.forEach(t=>t.addEventListener('click',()=>{
+  tabs.forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');
+  const isLogin=t.dataset.tab==='login';
+  loginForm.classList.toggle('hidden',!isLogin);
+  signupForm.classList.toggle('hidden',isLogin);
+  brandTitle.innerHTML=isLogin?'Welcome back to<br>the future.':'Join the new<br>standard.';
+  brandText.textContent=isLogin
+    ?'Sign in to continue building, shipping, and exploring. Your workspace is one click away.'
+    :'Create your free account and unlock a faster, smarter way to work. No credit card required.';
+}));
+
+// ---- Show / hide password ----
+document.querySelectorAll('.toggle').forEach(tg=>tg.addEventListener('click',()=>{
+  const inp=document.getElementById(tg.dataset.for);
+  const show=inp.type==='password';
+  inp.type=show?'text':'password';
+  tg.textContent=show?'Hide':'Show';
+}));
+
+// ---- Password strength meter ----
+const sPass=document.getElementById('sPass');
+const meter=document.getElementById('meter');
+const meterBar=document.getElementById('meterBar');
+function strength(p){
+  let s=0;
+  if(p.length>=8)s++; if(/[A-Z]/.test(p))s++; if(/[0-9]/.test(p))s++; if(/[^A-Za-z0-9]/.test(p))s++;
+  return s;
+}
+sPass.addEventListener('input',()=>{
+  const v=sPass.value;
+  meter.style.display=v?'block':'none';
+  const s=strength(v);
+  const w=[15,40,70,100][Math.max(0,s-1)]||10;
+  const colors=['#ff5d73','#ffae42','#ffe14d','#23d5ab'];
+  meterBar.style.width=(v?w:0)+'%';
+  meterBar.style.background=colors[Math.max(0,s-1)]||'#ff5d73';
+});
+
+// ---- Validation (front-end demo) ----
+function email(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+
+loginForm.addEventListener('submit',e=>{
+  e.preventDefault();
+  const ok=email(lEmail.value)&&lPass.value.length>=6;
+  document.getElementById('lErr').style.display=ok?'none':'block';
+  if(ok){ flash(e.submitter,'Signing in…','Welcome ✓'); }
+});
+signupForm.addEventListener('submit',e=>{
+  e.preventDefault();
+  const ok=sName.value.trim()&&email(sEmail.value)&&strength(sPass.value)>=2&&document.getElementById('agree').checked;
+  document.getElementById('sErr').style.display=ok?'none':'block';
+  if(ok){ flash(e.submitter,'Creating account…','Account created ✓'); }
+});
+function flash(btn,loading,done){
+  const orig=btn.textContent; btn.textContent=loading; btn.style.opacity=.8;
+  setTimeout(()=>{ btn.textContent=done; setTimeout(()=>{ btn.textContent=orig; btn.style.opacity=1; },1200); },900);
+}
+</script>
+</body>
+</html>
